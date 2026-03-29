@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Drivly Valet OS — Valet Parking, Fully Controlled</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:#0C0A1E;color:#E8E4FF;line-height:1.6;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+button{font-family:'Inter',sans-serif;cursor:pointer}
+
+/* ===== VARIABLES ===== */
+:root{
+  --pink:#E91E8C;
+  --pink2:#FF4DAA;
+  --purple:#7C3AED;
+  --purple2:#A855F7;
+  --dark:#0C0A1E;
+  --dark2:#0F0B28;
+  --dark3:#130F2A;
+  --card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);
+  --text:#E8E4FF;
+  --muted:rgba(232,228,255,0.6);
+  --muted2:rgba(232,228,255,0.35);
+}
+
+/* ===== UTILITIES ===== */
+.container{max-width:1200px;margin:0 auto;padding:0 28px}
+.gradient-text{background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.glass{background:var(--card);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(10px)}
+.glass:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.13);transform:translateY(-4px)}
+.glass{transition:all 0.3s ease}
+
+/* Animations */
+.fade-in{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+.fade-in.d1{transition-delay:0.1s}
+.fade-in.d2{transition-delay:0.2s}
+.fade-in.d3{transition-delay:0.3s}
+.fade-in.d4{transition-delay:0.4s}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.4)}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(233,30,140,0.2)}50%{box-shadow:0 0 40px rgba(233,30,140,0.4)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ===== NAVBAR ===== */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 0;background:rgba(12,10,30,0.85);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,0.05);transition:all 0.3s}
+.nav-inner{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--pink),var(--purple));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-wrap{display:flex;flex-direction:column}
+.logo-name{font-size:18px;font-weight:800;color:white;letter-spacing:-0.3px;line-height:1.1}
+.logo-tag{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:0.5px}
+.nav-menu{display:flex;align-items:center;gap:28px;list-style:none}
+.nav-menu a{color:var(--muted);font-size:14px;font-weight:500;transition:color 0.2s}
+.nav-menu a:hover{color:white}
+.nav-cta{background:linear-gradient(135deg,var(--pink),var(--purple)) !important;color:white !important;padding:8px 20px;border-radius:8px;font-weight:600 !important;transition:opacity 0.2s,transform 0.2s !important}
+.nav-cta:hover{opacity:0.9;transform:translateY(-1px) !important}
+
+/* ===== BUTTONS ===== */
+.btn-primary{background:linear-gradient(135deg,var(--pink),var(--purple));color:white;padding:14px 28px;border-radius:12px;font-size:15px;font-weight:700;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 24px rgba(233,30,140,0.35);transition:all 0.25s ease}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(233,30,140,0.5)}
+.btn-secondary{background:rgba(255,255,255,0.06);color:white;padding:14px 28px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid rgba(255,255,255,0.12);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all 0.25s ease;backdrop-filter:blur(10px)}
+.btn-secondary:hover{background:rgba(255,255,255,0.11);transform:translateY(-3px)}
+
+/* ===== SECTION COMMONS ===== */
+section{padding:96px 0}
+.sec-label{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--pink2);margin-bottom:12px}
+.sec-h2{font-size:clamp(28px,4vw,46px);font-weight:900;line-height:1.08;letter-spacing:-1px;color:white;margin-bottom:14px}
+.sec-sub{font-size:17px;color:var(--muted);line-height:1.7}
+.sec-center{text-align:center;margin-bottom:60px}
+.sec-center .sec-sub{max-width:540px;margin:0 auto}
+
+/* ===== HERO ===== */
+.hero{min-height:100vh;padding:120px 0 80px;position:relative;overflow:hidden;display:flex;align-items:center}
+.hero-orb1{position:absolute;top:-15%;left:-8%;width:650px;height:650px;background:radial-gradient(circle,rgba(124,58,237,0.18) 0%,transparent 70%);pointer-events:none;z-index:0}
+.hero-orb2{position:absolute;bottom:-10%;right:-5%;width:550px;height:550px;background:radial-gradient(circle,rgba(233,30,140,0.13) 0%,transparent 70%);pointer-events:none;z-index:0}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;position:relative;z-index:1}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(233,30,140,0.1);border:1px solid rgba(233,30,140,0.25);border-radius:100px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--pink2);margin-bottom:20px}
+.hero-tag-dot{width:6px;height:6px;background:#22c55e;border-radius:50%;animation:pulse 2s infinite}
+.hero-h1{font-size:clamp(38px,5.5vw,62px);font-weight:900;line-height:1.03;letter-spacing:-2px;color:white;margin-bottom:20px}
+.hero-no{font-size:20px;font-weight:700;color:var(--pink2);margin-bottom:12px;letter-spacing:-0.3px}
+.hero-body{font-size:16px;color:var(--muted);max-width:460px;line-height:1.75;margin-bottom:32px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.hero-micro{font-size:13px;color:var(--muted2);margin-bottom:28px}
+.hero-proof{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.hero-proof-item{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--muted);padding:0 16px}
+.hero-proof-item:first-child{padding-left:0}
+.hero-proof-sep{width:1px;height:16px;background:rgba(255,255,255,0.12)}
+
+/* Phone Mockup */
+.hero-visual{position:relative;display:flex;justify-content:center;align-items:center;padding:20px}
+.phone-wrap{position:relative;z-index:2;animation:float 5s ease-in-out infinite}
+.phone{width:270px;background:#12102A;border-radius:38px;border:2px solid rgba(255,255,255,0.1);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 60px rgba(124,58,237,0.18)}
+.phone-notch{background:#0C0A1E;height:24px;display:flex;align-items:center;justify-content:center}
+.phone-pill{width:55px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px}
+.wa-header{background:#128C7E;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.wa-av{width:32px;height:32px;background:linear-gradient(135deg,var(--pink),var(--purple));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white;flex-shrink:0}
+.wa-hd h4{font-size:12.5px;font-weight:700;color:white;line-height:1.15}
+.wa-hd span{font-size:10.5px;color:rgba(255,255,255,0.7)}
+.wa-body{background:#0d1117;padding:12px 10px;min-height:290px;display:flex;flex-direction:column;gap:7px;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.wa-msg{max-width:82%;padding:7px 10px 5px;border-radius:10px;font-size:11px;line-height:1.45}
+.wa-in{background:#2a2844;color:#ddd8ff;align-self:flex-start;border-top-left-radius:3px}
+.wa-out{background:#005c4b;color:#d1fae5;align-self:flex-end;border-top-right-radius:3px}
+.wa-sys{background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.3);color:#c4b5fd;align-self:center;text-align:center;font-size:10px;border-radius:8px;padding:5px 10px;width:92%}
+.wa-time{font-size:9px;color:rgba(255,255,255,0.35);text-align:right;margin-top:2px}
+.wa-footer-bar{background:#1a1838;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.wa-input-fake{flex:1;background:rgba(255,255,255,0.07);border-radius:18px;height:28px;display:flex;align-items:center;padding:0 12px;font-size:10px;color:rgba(255,255,255,0.3)}
+.wa-send-btn{width:26px;height:26px;background:#128C7E;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+/* Dashboard float card */
+.dash-card{position:absolute;right:-16px;top:30px;background:rgba(16,12,36,0.96);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:16px;width:172px;box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 30px rgba(124,58,237,0.12);z-index:3}
+.dash-title{font-size:9px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.dash-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dash-lbl{font-size:10.5px;color:var(--muted)}
+.dash-val{font-size:12px;font-weight:700;color:white}
+.dash-val.g{color:#22c55e}
+.dash-val.p{color:var(--pink2)}
+.dash-live{display:flex;align-items:center;gap:5px;font-size:9.5px;color:#22c55e;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.05)}
+.dash-live-dot{width:6px;height:6px;background:#22c55e;border-radius:50%;animation:pulse 1.5s infinite}
+
+/* ===== REALITY SECTION ===== */
+.reality{background:var(--dark);padding:80px 0}
+.reality-top{text-align:center;margin-bottom:48px}
+.reality-eyebrow{font-size:15px;color:var(--muted);margin-top:10px;font-style:italic}
+
+.reality-split{display:grid;grid-template-columns:1fr 130px 1fr;margin-bottom:56px;border-radius:24px;overflow:hidden;min-height:230px;box-shadow:0 0 60px rgba(233,30,140,0.08)}
+.r-left{background:#10103A;border:1px solid rgba(124,58,237,0.25);border-right:none;border-radius:24px 0 0 24px;padding:44px 36px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.r-center{background:rgba(233,30,140,0.08);border-top:1px solid rgba(233,30,140,0.2);border-bottom:1px solid rgba(233,30,140,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 12px}
+.r-right{background:#1A0A0A;border:1px solid rgba(239,68,68,0.25);border-left:none;border-radius:0 24px 24px 0;padding:44px 36px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+
+.r-icon-box{margin-bottom:18px;display:flex;justify-content:center}
+.r-icon-bg{width:90px;height:90px;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.r-icon-bg.purple{background:rgba(124,58,237,0.15);border:1.5px solid rgba(124,58,237,0.35)}
+.r-icon-bg.red{background:rgba(239,68,68,0.12);border:1.5px solid rgba(239,68,68,0.3)}
+
+.r-val{font-size:20px;font-weight:800;color:white;margin-bottom:6px;letter-spacing:-0.3px}
+.r-desc{font-size:13px;color:var(--muted);line-height:1.55}
+
+.no-rec-badge{background:rgba(220,20,60,0.18);border:2px solid rgba(220,20,60,0.45);border-radius:10px;padding:12px 8px;margin-bottom:14px;width:100%;animation:glow 3s ease infinite}
+.no-rec-badge span{font-size:11px;font-weight:800;color:#FF6B6B;text-transform:uppercase;letter-spacing:1px;line-height:1.4;display:block}
+.r-divider{font-size:18px;color:rgba(239,68,68,0.4);letter-spacing:-2px}
+
+.reality-story{max-width:680px;margin:0 auto;text-align:center}
+.reality-stmt{font-size:clamp(20px,2.8vw,30px);font-weight:800;color:white;line-height:1.45;margin-bottom:28px;letter-spacing:-0.5px}
+.reality-stmt em{color:var(--pink2);font-style:normal}
+.reality-pills{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.reality-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:100px;padding:8px 16px;font-size:14px;color:var(--muted)}
+.reality-pill svg{color:var(--pink2);flex-shrink:0}
+.reality-final{background:linear-gradient(135deg,rgba(233,30,140,0.08),rgba(124,58,237,0.06));border:1px solid rgba(233,30,140,0.18);border-radius:16px;padding:24px 32px}
+.reality-final-main{font-size:17px;font-weight:700;color:white;margin-bottom:6px}
+.reality-final-q{font-size:13px;color:var(--muted);font-style:italic}
+
+/* ===== SHIFT SECTION ===== */
+.shift{background:var(--dark2)}
+.shift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:48px}
+.shift-card{padding:28px}
+.shift-card-ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;flex-shrink:0}
+.shift-card-ico.g{background:rgba(34,197,94,0.12);color:#22c55e;border:1px solid rgba(34,197,94,0.2)}
+.shift-card-ico.b{background:rgba(96,165,250,0.12);color:#60a5fa;border:1px solid rgba(96,165,250,0.2)}
+.shift-card-ico.p{background:rgba(124,58,237,0.12);color:var(--purple2);border:1px solid rgba(124,58,237,0.2)}
+.shift-card h3{font-size:17px;font-weight:700;color:white;margin-bottom:8px}
+.shift-card p{font-size:14px;color:var(--muted);line-height:1.65}
+
+.sys-diagram{background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:36px;display:flex;align-items:center;justify-content:center;overflow-x:auto;gap:0}
+.sys-node{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:110px}
+.sys-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.sys-icon.gn{background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.25);color:#22c55e}
+.sys-icon.bl{background:rgba(96,165,250,0.12);border:1px solid rgba(96,165,250,0.25);color:#60a5fa}
+.sys-icon.pk{background:rgba(124,58,237,0.12);border:1px solid rgba(124,58,237,0.25);color:var(--purple2)}
+.sys-lbl{font-size:14px;font-weight:700;color:white;margin-bottom:3px}
+.sys-sub{font-size:11px;color:var(--muted)}
+.sys-line{flex:1;height:2px;background:linear-gradient(90deg,rgba(124,58,237,0.4),rgba(233,30,140,0.4));margin:0 10px;margin-bottom:28px;min-width:36px;position:relative}
+.sys-line::after{content:'';position:absolute;right:-2px;top:-4px;border-left:8px solid rgba(233,30,140,0.5);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.shift-bottom{text-align:center;font-size:15px;color:var(--muted);padding:20px;border-top:1px solid rgba(255,255,255,0.05);margin-top:32px}
+.shift-bottom strong{color:white}
+
+/* ===== HOW IT WORKS ===== */
+.hiw{background:var(--dark)}
+.hiw-steps{display:flex;align-items:flex-start;gap:8px;position:relative;margin-bottom:36px;padding-bottom:8px}
+.hiw-steps::before{content:'';position:absolute;top:31px;left:48px;right:48px;height:2px;background:linear-gradient(90deg,var(--purple),var(--pink));opacity:0.25;z-index:0}
+.hiw-step{flex:1;text-align:center;position:relative;z-index:1;padding:0 6px}
+.hiw-ico{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(233,30,140,0.1));border:1.5px solid rgba(124,58,237,0.35);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:#a78bfa;position:relative;transition:all 0.3s}
+.hiw-step:hover .hiw-ico{background:linear-gradient(135deg,rgba(124,58,237,0.3),rgba(233,30,140,0.2));border-color:var(--purple);box-shadow:0 0 24px rgba(124,58,237,0.25)}
+.hiw-num{position:absolute;top:-8px;right:-8px;width:22px;height:22px;background:linear-gradient(135deg,var(--pink),var(--purple));border-radius:50%;font-size:10px;font-weight:800;color:white;display:flex;align-items:center;justify-content:center}
+.hiw-step h4{font-size:13.5px;font-weight:700;color:white;margin-bottom:5px}
+.hiw-step p{font-size:12px;color:var(--muted);line-height:1.5}
+.hiw-footer{text-align:center;font-size:15px;color:var(--muted)}
+.hiw-footer strong{color:var(--pink2)}
+
+/* ===== VALUE ===== */
+.value{background:var(--dark2)}
+.value-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.val-card{padding:30px 24px;text-align:center}
+.val-ico{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.val-ico.a{background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.2)}
+.val-ico.b{background:rgba(96,165,250,0.1);color:#60a5fa;border:1px solid rgba(96,165,250,0.2)}
+.val-ico.c{background:rgba(233,30,140,0.1);color:var(--pink2);border:1px solid rgba(233,30,140,0.2)}
+.val-ico.d{background:rgba(124,58,237,0.1);color:var(--purple2);border:1px solid rgba(124,58,237,0.2)}
+.val-card h3{font-size:15px;font-weight:700;color:white;margin-bottom:8px}
+.val-card p{font-size:13px;color:var(--muted);line-height:1.65}
+
+/* ===== USAGE ===== */
+.usage{background:var(--dark)}
+.usage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-bottom:28px}
+.usage-card{padding:32px;text-align:center}
+.usage-role{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--pink2);margin-bottom:10px}
+.usage-card h3{font-size:21px;font-weight:800;color:white;margin-bottom:10px;letter-spacing:-0.3px}
+.usage-card p{font-size:14px;color:var(--muted);line-height:1.65}
+.usage-final{text-align:center;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:22px}
+.usage-final p{font-size:17px;font-weight:700;color:white}
+
+/* ===== USE CASES ===== */
+.usecases{background:var(--dark2)}
+.uc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:13px}
+.uc-tile{background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:22px 14px;text-align:center;transition:all 0.3s ease}
+.uc-tile:hover{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.3);transform:translateY(-4px);box-shadow:0 10px 28px rgba(124,58,237,0.12)}
+.uc-emoji{font-size:28px;margin-bottom:10px;display:block;line-height:1}
+.uc-tile h4{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.3}
+
+/* ===== PRICING ===== */
+.pricing{background:var(--dark)}
+.pricing-card{max-width:560px;margin:0 auto;background:linear-gradient(135deg,rgba(124,58,237,0.1),rgba(233,30,140,0.07));border:1px solid rgba(124,58,237,0.22);border-radius:24px;padding:48px 42px;text-align:center;box-shadow:0 0 80px rgba(124,58,237,0.08)}
+.pricing-badge{display:inline-block;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;font-size:11px;font-weight:700;padding:4px 14px;border-radius:100px;margin-bottom:24px;text-transform:uppercase;letter-spacing:1px}
+.pricing-h{font-size:38px;font-weight:900;color:white;margin-bottom:8px;letter-spacing:-1px}
+.pricing-sub{font-size:16px;color:var(--muted);margin-bottom:36px}
+.pricing-feats{display:flex;flex-direction:column;gap:13px;text-align:left;margin-bottom:32px}
+.pf{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--text)}
+.pf-ico{width:22px;height:22px;background:rgba(34,197,94,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#22c55e;flex-shrink:0}
+.pricing-anchor{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:24px}
+.pricing-note{font-size:13px;color:var(--muted2);margin-top:16px}
+
+/* ===== DEMO FORM ===== */
+.demo-sec{background:linear-gradient(135deg,rgba(124,58,237,0.07) 0%,rgba(233,30,140,0.05) 100%);border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06)}
+.demo-inner{max-width:600px;margin:0 auto;text-align:center}
+.demo-free-badge{display:inline-block;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);color:#22c55e;font-size:12px;font-weight:600;padding:4px 12px;border-radius:6px;margin-bottom:16px}
+.demo-form-wrap{background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:36px;margin-top:36px;text-align:left}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:7px}
+.fg input,.fg select{width:100%;background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 14px;font-size:14px;color:white;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.2s,box-shadow 0.2s;-webkit-appearance:none;appearance:none}
+.fg input::placeholder{color:rgba(255,255,255,0.28)}
+.fg input:focus,.fg select:focus{border-color:rgba(124,58,237,0.55);box-shadow:0 0 0 3px rgba(124,58,237,0.1)}
+.fg select option{background:#1a1535;color:white}
+.form-submit-btn{width:100%;margin-top:6px;justify-content:center}
+.form-success{display:none;text-align:center;padding:32px 16px}
+.form-success-ico{width:60px;height:60px;background:rgba(34,197,94,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:#22c55e}
+.form-success h3{font-size:20px;font-weight:800;color:white;margin-bottom:8px}
+.form-success p{font-size:14px;color:var(--muted)}
+
+/* ===== FINAL CTA ===== */
+.final-cta{background:var(--dark);text-align:center;padding:100px 0;position:relative;overflow:hidden}
+.final-cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(124,58,237,0.15) 0%,transparent 70%);pointer-events:none}
+.final-cta-inner{max-width:620px;margin:0 auto;position:relative;z-index:1}
+.final-cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:28px 0 16px}
+.final-cta-note{font-size:13px;color:var(--muted2)}
+
+/* ===== FOOTER ===== */
+footer{background:rgba(0,0,0,0.35);border-top:1px solid rgba(255,255,255,0.06);padding:36px 0}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-links{display:flex;gap:24px;list-style:none}
+.footer-links a{color:var(--muted2);font-size:13px;transition:color 0.2s}
+.footer-links a:hover{color:var(--muted)}
+.footer-copy{font-size:13px;color:var(--muted2)}
+
+/* ===== MODAL ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(10px);z-index:9999;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex;animation:slideIn 0.25s ease}
+.modal{background:#130F2A;border:1px solid rgba(124,58,237,0.28);border-radius:24px;padding:40px;width:100%;max-width:480px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 60px rgba(124,58,237,0.12);max-height:90vh;overflow-y:auto}
+.modal-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.07);border:none;border-radius:8px;width:32px;height:32px;color:var(--muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.modal-close:hover{background:rgba(255,255,255,0.14);color:white}
+.modal-title{font-size:22px;font-weight:800;color:white;margin-bottom:5px}
+.modal-sub{font-size:13.5px;color:var(--muted);margin-bottom:8px}
+.modal-badge{display:inline-block;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);color:#22c55e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:6px;margin-bottom:22px}
+
+/* ===== FLOATING WA ===== */
+.float-wa{position:fixed;bottom:28px;right:28px;z-index:998;background:#25D366;border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(37,211,102,0.4);transition:all 0.25s;text-decoration:none}
+.float-wa:hover{transform:scale(1.1);box-shadow:0 8px 36px rgba(37,211,102,0.5)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .value-grid{grid-template-columns:repeat(2,1fr)}
+  .uc-grid{grid-template-columns:repeat(3,1fr)}
+  .hiw-steps::before{display:none}
+  .hiw-steps{flex-wrap:wrap;justify-content:center;gap:16px}
+  .hiw-step{min-width:130px;max-width:160px}
+}
+@media(max-width:768px){
+  section{padding:72px 0}
+  .hero{padding:100px 0 72px}
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .phone{width:240px}
+  .dash-card{right:-8px;top:16px;width:150px;padding:12px}
+  .reality-split{grid-template-columns:1fr}
+  .r-left{border-radius:18px 18px 0 0;border-right:1px solid rgba(124,58,237,0.2);border-bottom:none}
+  .r-center{width:100%;min-height:70px;border-radius:0;border:none;border-top:1px solid rgba(233,30,140,0.2);border-bottom:1px solid rgba(233,30,140,0.2)}
+  .r-right{border-radius:0 0 18px 18px;border-left:1px solid rgba(239,68,68,0.2);border-top:none}
+  .shift-grid{grid-template-columns:1fr}
+  .sys-diagram{flex-direction:column;gap:8px;padding:28px 20px}
+  .sys-line{width:2px;height:36px;min-width:2px;margin:0;background:linear-gradient(180deg,rgba(124,58,237,0.4),rgba(233,30,140,0.4))}
+  .sys-line::after{display:none}
+  .usage-grid{grid-template-columns:1fr}
+  .uc-grid{grid-template-columns:repeat(2,1fr)}
+  .value-grid{grid-template-columns:1fr}
+  .form-row-2{grid-template-columns:1fr}
+  .nav-menu{display:none}
+  .hero-proof{flex-wrap:wrap;gap:8px}
+  .pricing-card{padding:36px 28px}
+  .reality-pills{flex-direction:column;align-items:center}
+  .final-cta-btns{flex-direction:column;align-items:center}
+}
+@media(max-width:480px){
+  .container{padding:0 18px}
+  .hero-h1{font-size:34px;letter-spacing:-1.2px}
+  .sec-h2{font-size:26px}
+  .hero-btns{flex-direction:column}
+  .hero-btns .btn-primary,.hero-btns .btn-secondary{justify-content:center}
+  .modal{padding:28px 18px}
+  .demo-form-wrap{padding:24px 18px}
+  .uc-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="nav">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="8" stroke="white" stroke-width="1.6" fill="none"/>
+            <circle cx="10" cy="10" r="3" stroke="white" stroke-width="1.6" fill="none"/>
+            <line x1="10" y1="7" x2="10" y2="2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="12.6" y1="11.5" x2="17" y2="14.2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="7.4" y1="11.5" x2="3" y2="14.2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="logo-wrap">
+          <span class="logo-name">Drivly</span>
+          <span class="logo-tag">Valet OS</span>
+        </div>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#usecases">Use cases</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#demo" onclick="openModal();return false;" class="nav-cta">Book Demo</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div class="fade-in">
+        <div class="hero-tag">
+          <span class="hero-tag-dot"></span>
+          Live in Chennai &amp; Delhi NCR
+        </div>
+        <h1 class="hero-h1">Valet Parking.<br><span class="gradient-text">Fully Controlled.</span><br>Zero Chaos.</h1>
+        <div class="hero-no">No apps. No installs. No blind risk.</div>
+        <p class="hero-body">Run your entire valet with Drivly OS — guests, drivers, and your team — all on tools they already use.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="openModal()">
+            <i data-lucide="zap" style="width:16px;height:16px"></i>
+            Get Started in 5 Minutes
+          </button>
+          <button class="btn-secondary" onclick="openModal()">
+            <i data-lucide="calendar" style="width:16px;height:16px"></i>
+            Book a Demo
+          </button>
+        </div>
+        <p class="hero-micro">Works on phone, desktop, or WhatsApp — no setup needed</p>
+        <div class="hero-proof">
+          <div class="hero-proof-item">
+            <i data-lucide="check-circle" style="width:14px;height:14px;color:#22c55e"></i>
+            2,000+ valet duties completed
+          </div>
+          <div class="hero-proof-sep"></div>
+          <div class="hero-proof-item">
+            <i data-lucide="map-pin" style="width:14px;height:14px;color:var(--pink2)"></i>
+            Live in India
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual fade-in d2">
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-notch"><div class="phone-pill"></div></div>
+            <div class="wa-header">
+              <div class="wa-av">DV</div>
+              <div class="wa-hd">
+                <h4>Drivly Valet OS</h4>
+                <span>● online</span>
+              </div>
+            </div>
+            <div class="wa-body">
+              <div class="wa-msg wa-sys">🎫 Ticket #DV-4521 created<br>Arrival: 8:42 PM · Toyota Fortuner</div>
+              <div class="wa-msg wa-in">Parked at Level B, Slot 12 📍<div class="wa-time">8:44 PM ✓✓</div></div>
+              <div class="wa-msg wa-sys">📸 Photo captured &amp; logged</div>
+              <div class="wa-msg wa-out">Bring my car please 🙏<div class="wa-time">9:14 PM</div></div>
+              <div class="wa-msg wa-sys">🚗 Driver Ravi assigned · ETA 4 mins</div>
+              <div class="wa-msg wa-in">On my way! 👍<div class="wa-time">9:15 PM ✓✓</div></div>
+              <div class="wa-msg wa-sys">✅ Car delivered · 9:19 PM · Full record saved</div>
+            </div>
+            <div class="wa-footer-bar">
+              <div class="wa-input-fake">Message…</div>
+              <div class="wa-send-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-title">Live Dashboard</div>
+          <div class="dash-row"><span class="dash-lbl">Cars in lot</span><span class="dash-val">14</span></div>
+          <div class="dash-row"><span class="dash-lbl">Delivered</span><span class="dash-val g">9</span></div>
+          <div class="dash-row"><span class="dash-lbl">Pending</span><span class="dash-val p">5</span></div>
+          <div class="dash-row"><span class="dash-lbl">Avg wait</span><span class="dash-val">4.2m</span></div>
+          <div class="dash-live"><span class="dash-live-dot"></span>Live now</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REALITY (PROBLEM) ===== -->
+<section class="reality" id="problem">
+  <div class="container">
+    <div class="reality-top fade-in">
+      <h2 class="sec-h2">This is how valet runs <em style="color:var(--pink2);font-style:normal">today.</em></h2>
+      <p class="reality-eyebrow">Over 95% of Indian venues still operate on paper — with zero digital record of who handled what.</p>
+    </div>
+    <div class="reality-split fade-in">
+      <div class="r-left">
+        <div class="r-icon-box">
+          <div class="r-icon-bg purple">
+            <i data-lucide="key-round" style="width:48px;height:48px;color:#A5B4FC;stroke-width:1.5"></i>
+          </div>
+        </div>
+        <div class="r-val">₹5L+ asset</div>
+        <div class="r-desc">A premium car<br>handed to a stranger</div>
+      </div>
+      <div class="r-center">
+        <div class="no-rec-badge">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round" style="display:block;margin:0 auto 6px">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="8" y1="8" x2="16" y2="16"/>
+            <line x1="16" y1="8" x2="8" y2="16"/>
+          </svg>
+          <span>NO CUSTODY<br>RECORD</span>
+        </div>
+        <div class="r-divider">⟷</div>
+      </div>
+      <div class="r-right">
+        <div class="r-icon-box">
+          <div class="r-icon-bg red">
+            <i data-lucide="notebook-pen" style="width:48px;height:48px;color:#FCA5A5;stroke-width:1.5"></i>
+          </div>
+        </div>
+        <div class="r-val" style="color:#FCA5A5">Paper ticket</div>
+        <div class="r-desc">No driver · No timestamp<br>No accountability</div>
+      </div>
+    </div>
+    <div class="reality-story fade-in">
+      <div class="reality-stmt">
+        A ₹5 Lakh+ car.<br>
+        Handed to <em>a stranger.</em><br>
+        Tracked by <em>nothing.</em>
+      </div>
+      <div class="reality-pills">
+        <div class="reality-pill"><i data-lucide="x-circle" style="width:15px;height:15px"></i>No custody record</div>
+        <div class="reality-pill"><i data-lucide="x-circle" style="width:15px;height:15px"></i>No driver tracking</div>
+        <div class="reality-pill"><i data-lucide="x-circle" style="width:15px;height:15px"></i>No visibility for guest</div>
+        <div class="reality-pill"><i data-lucide="x-circle" style="width:15px;height:15px"></i>Disputes = venue pays</div>
+      </div>
+      <div class="reality-final">
+        <div class="reality-final-main">And when something goes wrong — it comes back to you.</div>
+        <div class="reality-final-q">Supreme Court 2019: Hotels are legally responsible for valet vehicles — even with disclaimers.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SHIFT ===== -->
+<section class="shift" id="solution">
+  <div class="container">
+    <div class="sec-center fade-in">
+      <div class="sec-label">The Fix</div>
+      <h2 class="sec-h2">Now everything is <span class="gradient-text">connected</span></h2>
+      <p class="sec-sub">One system connecting guest, driver, and venue in real time — on tools they already use.</p>
+    </div>
+    <div class="shift-grid">
+      <div class="glass shift-card fade-in d1">
+        <div class="shift-card-ico g"><i data-lucide="message-circle" style="width:22px;height:22px"></i></div>
+        <h3>Guest gets updates automatically</h3>
+        <p>WhatsApp messages at every step. No calling, no waiting, no confusion.</p>
+      </div>
+      <div class="glass shift-card fade-in d2">
+        <div class="shift-card-ico b"><i data-lucide="smartphone" style="width:22px;height:22px"></i></div>
+        <h3>Driver logs actions in seconds</h3>
+        <p>Simple mobile link. Tap to park. Tap to deliver. Photo captured automatically.</p>
+      </div>
+      <div class="glass shift-card fade-in d3">
+        <div class="shift-card-ico p"><i data-lucide="layout-dashboard" style="width:22px;height:22px"></i></div>
+        <h3>You see everything live</h3>
+        <p>Every car. Every movement. Every handover — tracked and timestamped.</p>
+      </div>
+    </div>
+    <div class="sys-diagram fade-in">
+      <div class="sys-node">
+        <div class="sys-icon gn"><i data-lucide="user" style="width:26px;height:26px"></i></div>
+        <div class="sys-lbl">Guest</div>
+        <div class="sys-sub">WhatsApp</div>
+      </div>
+      <div class="sys-line"></div>
+      <div class="sys-node">
+        <div class="sys-icon bl"><i data-lucide="car" style="width:26px;height:26px"></i></div>
+        <div class="sys-lbl">Driver</div>
+        <div class="sys-sub">Mobile link</div>
+      </div>
+      <div class="sys-line"></div>
+      <div class="sys-node">
+        <div class="sys-icon pk"><i data-lucide="building-2" style="width:26px;height:26px"></i></div>
+        <div class="sys-lbl">Venue</div>
+        <div class="sys-sub">Dashboard</div>
+      </div>
+    </div>
+    <div class="shift-bottom fade-in"><strong>No chasing. No confusion. No gaps.</strong> &nbsp;·&nbsp; No app. No hardware. No training.</div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="hiw" id="how">
+  <div class="container">
+    <div class="sec-center fade-in">
+      <div class="sec-label">Process</div>
+      <h2 class="sec-h2">What actually happens on ground</h2>
+      <p class="sec-sub">Five steps. Fully digital. Runs in the background.</p>
+    </div>
+    <div class="hiw-steps fade-in">
+      <div class="hiw-step">
+        <div class="hiw-ico"><i data-lucide="ticket" style="width:24px;height:24px"></i><div class="hiw-num">1</div></div>
+        <h4>Car arrives</h4>
+        <p>Digital ticket created instantly. Guest details logged.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-ico"><i data-lucide="map-pin" style="width:24px;height:24px"></i><div class="hiw-num">2</div></div>
+        <h4>Driver parks</h4>
+        <p>Photo + slot + timestamp saved automatically.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-ico"><i data-lucide="bell" style="width:24px;height:24px"></i><div class="hiw-num">3</div></div>
+        <h4>Guest notified</h4>
+        <p>WhatsApp confirmation sent. Zero anxiety.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-ico"><i data-lucide="send" style="width:24px;height:24px"></i><div class="hiw-num">4</div></div>
+        <h4>Guest requests</h4>
+        <p>One tap on WhatsApp. Driver assigned instantly.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-ico"><i data-lucide="check-circle-2" style="width:24px;height:24px"></i><div class="hiw-num">5</div></div>
+        <h4>Car delivered</h4>
+        <p>Delivered &amp; recorded. Full audit trail saved.</p>
+      </div>
+    </div>
+    <p class="hiw-footer fade-in">Runs seamlessly across devices — <strong>no installs needed.</strong></p>
+  </div>
+</section>
+
+<!-- ===== VALUE ===== -->
+<section class="value" id="value">
+  <div class="container">
+    <div class="sec-center fade-in">
+      <div class="sec-label">Impact</div>
+      <h2 class="sec-h2">What changes for your venue</h2>
+      <p class="sec-sub">From the very first car you park with Drivly.</p>
+    </div>
+    <div class="value-grid">
+      <div class="glass val-card fade-in d1">
+        <div class="val-ico a"><i data-lucide="smile" style="width:22px;height:22px"></i></div>
+        <h3>Fewer complaints</h3>
+        <p>Guests always know what's happening. No more "where's my car?" calls.</p>
+      </div>
+      <div class="glass val-card fade-in d2">
+        <div class="val-ico b"><i data-lucide="timer" style="width:22px;height:22px"></i></div>
+        <h3>Faster operations</h3>
+        <p>No chaos during peak hours. Every request handled in order.</p>
+      </div>
+      <div class="glass val-card fade-in d3">
+        <div class="val-ico c"><i data-lucide="shield-check" style="width:22px;height:22px"></i></div>
+        <h3>Full accountability</h3>
+        <p>Every car has a complete digital record. Disputes resolved instantly.</p>
+      </div>
+      <div class="glass val-card fade-in d4">
+        <div class="val-ico d"><i data-lucide="gem" style="width:22px;height:22px"></i></div>
+        <h3>Premium experience</h3>
+        <p>Guests feel it. Your team feels it. Exactly what a great venue should deliver.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== USAGE ===== -->
+<section class="usage" id="usage">
+  <div class="container">
+    <div class="sec-center fade-in">
+      <div class="sec-label">Who Uses It</div>
+      <h2 class="sec-h2">Works for everyone — instantly</h2>
+    </div>
+    <div class="usage-grid">
+      <div class="glass usage-card fade-in d1">
+        <div class="usage-role">Guest</div>
+        <h3>Gets everything<br>on their phone</h3>
+        <p>Ticket confirmation, parking updates, retrieval request — all on WhatsApp. No app download.</p>
+      </div>
+      <div class="glass usage-card fade-in d2">
+        <div class="usage-role">Driver</div>
+        <h3>Simple actions.<br>No training needed.</h3>
+        <p>A mobile link. Tap to assign, park, and deliver. Takes 30 seconds to learn.</p>
+      </div>
+      <div class="glass usage-card fade-in d3">
+        <div class="usage-role">Venue</div>
+        <h3>Full control<br>from anywhere</h3>
+        <p>Live dashboard, complete records, driver tracking — from your phone or desktop.</p>
+      </div>
+    </div>
+    <div class="usage-final fade-in">
+      <p>No apps. No learning curve. <span class="gradient-text">Just works.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== USE CASES ===== -->
+<section class="usecases" id="usecases">
+  <div class="container">
+    <div class="sec-center fade-in">
+      <div class="sec-label">Use Cases</div>
+      <h2 class="sec-h2">Designed for high-traffic venues</h2>
+      <p class="sec-sub">If you manage valet, this is built for you.</p>
+    </div>
+    <div class="uc-grid fade-in">
+      <div class="uc-tile"><span class="uc-emoji">🏨</span><h4>Hotels &amp; Resorts</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">🍽️</span><h4>Fine Dining</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">🍜</span><h4>Casual Dining</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">💍</span><h4>Marriage Halls</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">🎪</span><h4>Event Venues</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">🏢</span><h4>Corporate Offices</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">🏥</span><h4>Hospitals</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">🛍️</span><h4>Malls &amp; Retail</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">🎵</span><h4>Clubs &amp; Lounges</h4></div>
+      <div class="uc-tile"><span class="uc-emoji">✨</span><h4>Others</h4></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PRICING ===== -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="sec-center fade-in">
+      <div class="sec-label">Pricing</div>
+      <h2 class="sec-h2">Simple. Transparent. Affordable.</h2>
+    </div>
+    <div class="pricing-card fade-in">
+      <div class="pricing-badge">Pay per transaction</div>
+      <div class="pricing-h">Less than a cup of tea</div>
+      <div class="pricing-sub">Per valet transaction. That's it.</div>
+      <div class="pricing-feats">
+        <div class="pf"><div class="pf-ico"><i data-lucide="check" style="width:12px;height:12px"></i></div>Pay per transaction — no monthly fee</div>
+        <div class="pf"><div class="pf-ico"><i data-lucide="check" style="width:12px;height:12px"></i></div>No setup cost · No hardware required</div>
+        <div class="pf"><div class="pf-ico"><i data-lucide="check" style="width:12px;height:12px"></i></div>No lock-in · Cancel any time</div>
+        <div class="pf"><div class="pf-ico"><i data-lucide="check" style="width:12px;height:12px"></i></div>First 100 cars absolutely free</div>
+        <div class="pf"><div class="pf-ico"><i data-lucide="check" style="width:12px;height:12px"></i></div>Full dashboard + driver management included</div>
+      </div>
+      <div class="pricing-anchor">"Start small. Scale as you grow."</div>
+      <button class="btn-primary" onclick="openModal()" style="width:100%;justify-content:center">
+        <i data-lucide="rocket" style="width:16px;height:16px"></i>
+        Start Free — First 100 Cars On Us
+      </button>
+      <div class="pricing-note">No setup · No contracts · Works instantly</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEMO FORM ===== -->
+<section class="demo-sec" id="demo">
+  <div class="container">
+    <div class="demo-inner">
+      <div class="fade-in">
+        <div class="demo-free-badge">✓ First 100 cars free</div>
+        <h2 class="sec-h2">Book Your Free Demo</h2>
+        <p class="sec-sub">We'll reach out within 2 hours.<br>No commitment. Just a conversation.</p>
+      </div>
+      <div class="demo-form-wrap fade-in">
+        <form id="mainDemoForm" onsubmit="handleFormSubmit(event,'mainDemoForm','mainSuccess')">
+          <input type="hidden" name="_replyto" value="support@drivly.in"/>
+          <input type="hidden" name="_subject" value="New Demo Request — Drivly Valet OS"/>
+          <div class="form-row-2">
+            <div class="fg"><label>Your Name *</label><input type="text" name="name" placeholder="Rajesh Kumar" required/></div>
+            <div class="fg"><label>Phone Number *</label><input type="tel" name="phone" placeholder="+91 98765 43210" required/></div>
+          </div>
+          <div class="fg"><label>Email Address *</label><input type="email" name="email" placeholder="rajesh@yourhotel.com" required/></div>
+          <div class="fg">
+            <label>Venue Type *</label>
+            <select name="venue" required>
+              <option value="" disabled selected>Select your venue type…</option>
+              <option>Hotel &amp; Resort</option>
+              <option>Fine Dining Restaurant</option>
+              <option>Casual Dining Restaurant</option>
+              <option>Marriage Hall</option>
+              <option>Event Venue</option>
+              <option>Corporate Office</option>
+              <option>Hospital &amp; Healthcare</option>
+              <option>Mall &amp; Retail</option>
+              <option>Club / Lounge</option>
+              <option>Others</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary form-submit-btn">
+            <i data-lucide="send" style="width:16px;height:16px"></i>
+            Get Free Demo
+          </button>
+        </form>
+        <div class="form-success" id="mainSuccess">
+          <div class="form-success-ico"><i data-lucide="check-circle" style="width:28px;height:28px"></i></div>
+          <h3>Thanks! We'll reach out shortly.</h3>
+          <p>Our team will contact you within 2 hours to schedule your demo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINAL CTA ===== -->
+<section class="final-cta">
+  <div class="container">
+    <div class="final-cta-inner fade-in">
+      <div class="sec-label">Get Started</div>
+      <h2 class="sec-h2">Upgrade your valet experience<br><span class="gradient-text">in minutes</span></h2>
+      <p class="sec-sub">Give your guests a seamless experience — while you stay fully in control.</p>
+      <div class="final-cta-btns">
+        <button class="btn-primary" onclick="openModal()">
+          <i data-lucide="zap" style="width:16px;height:16px"></i>
+          Get Started
+        </button>
+        <button class="btn-secondary" onclick="openModal()">
+          <i data-lucide="calendar" style="width:16px;height:16px"></i>
+          Book Demo
+        </button>
+      </div>
+      <p class="final-cta-note">No setup · No installs · Works instantly · First 100 cars free</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="logo">
+        <div class="logo-icon" style="width:30px;height:30px;border-radius:8px">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="8" stroke="white" stroke-width="1.6" fill="none"/>
+            <circle cx="10" cy="10" r="3" stroke="white" stroke-width="1.6" fill="none"/>
+            <line x1="10" y1="7" x2="10" y2="2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="12.6" y1="11.5" x2="17" y2="14.2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="7.4" y1="11.5" x2="3" y2="14.2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="logo-wrap">
+          <span class="logo-name">Drivly Valet OS</span>
+          <span class="logo-tag">Live in Chennai &amp; Delhi NCR</span>
+        </div>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="mailto:support@drivly.in">Contact</a></li>
+      </ul>
+      <div class="footer-copy">© 2025 Drivly. All rights reserved.</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="demoModal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 class="modal-title">Book Your Free Demo</h3>
+    <p class="modal-sub">We'll reach out within 2 hours.</p>
+    <div class="modal-badge">✓ First 100 cars absolutely free</div>
+    <form id="modalForm" onsubmit="handleFormSubmit(event,'modalForm','modalSuccess')">
+      <input type="hidden" name="_replyto" value="support@drivly.in"/>
+      <input type="hidden" name="_subject" value="New Demo Request — Drivly Valet OS"/>
+      <div class="form-row-2">
+        <div class="fg"><label>Your Name *</label><input type="text" name="name" placeholder="Rajesh Kumar" required/></div>
+        <div class="fg"><label>Phone Number *</label><input type="tel" name="phone" placeholder="+91 98765 43210" required/></div>
+      </div>
+      <div class="fg"><label>Email Address *</label><input type="email" name="email" placeholder="rajesh@yourhotel.com" required/></div>
+      <div class="fg">
+        <label>Venue Type *</label>
+        <select name="venue" required>
+          <option value="" disabled selected>Select your venue type…</option>
+          <option>Hotel &amp; Resort</option>
+          <option>Fine Dining Restaurant</option>
+          <option>Casual Dining Restaurant</option>
+          <option>Marriage Hall</option>
+          <option>Event Venue</option>
+          <option>Corporate Office</option>
+          <option>Hospital &amp; Healthcare</option>
+          <option>Mall &amp; Retail</option>
+          <option>Club / Lounge</option>
+          <option>Others</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary form-submit-btn">
+        <i data-lucide="send" style="width:16px;height:16px"></i>
+        Get Free Demo
+      </button>
+    </form>
+    <div class="form-success" id="modalSuccess">
+      <div class="form-success-ico"><i data-lucide="check-circle" style="width:28px;height:28px"></i></div>
+      <h3>Thanks! We'll reach out shortly.</h3>
+      <p>Our team will contact you within 2 hours to schedule your demo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FLOATING WA ===== -->
+<a class="float-wa" href="https://wa.me/919999999999?text=Hi%2C%20I%27d%20like%20to%20know%20more%20about%20Drivly%20Valet%20OS" target="_blank" rel="noopener" title="Chat on WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+</a>
+
+<script>
+if(typeof lucide!=='undefined') lucide.createIcons();
+
+function openModal(){document.getElementById('demoModal').classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(){document.getElementById('demoModal').classList.remove('open');document.body.style.overflow=''}
+function handleOverlayClick(e){if(e.target===document.getElementById('demoModal'))closeModal()}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+function handleFormSubmit(e,formId,successId){
+  e.preventDefault();
+  const form=document.getElementById(formId);
+  const data=new FormData(form);
+  const name=data.get('name')||'',phone=data.get('phone')||'',email=data.get('email')||'',venue=data.get('venue')||'';
+  const btn=form.querySelector('button[type="submit"]');
+  btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Sending…';
+  btn.disabled=true;
+  // Replace XXXXXXXX with your Formspree ID from formspree.io
+  const FID='XXXXXXXX';
+  if(FID!=='XXXXXXXX'){
+    fetch('https://formspree.io/f/'+FID,{method:'POST',body:data,headers:{'Accept':'application/json'}})
+      .then(()=>showSuccess(formId,successId))
+      .catch(()=>{mailtoFallback(name,phone,email,venue);showSuccess(formId,successId)});
+  } else {
+    mailtoFallback(name,phone,email,venue);
+    setTimeout(()=>showSuccess(formId,successId),500);
+  }
+}
+function mailtoFallback(name,phone,email,venue){
+  const s=encodeURIComponent('Demo Request — Drivly Valet OS — '+venue);
+  const b=encodeURIComponent('New Demo Request\n\nName: '+name+'\nPhone: '+phone+'\nEmail: '+email+'\nVenue Type: '+venue);
+  window.open('mailto:support@drivly.in?subject='+s+'&body='+b);
+}
+function showSuccess(formId,successId){
+  document.getElementById(formId).style.display='none';
+  const s=document.getElementById(successId);
+  s.style.display='block';s.style.animation='slideIn 0.4s ease';
+  if(typeof lucide!=='undefined')lucide.createIcons();
+}
+
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
+
+window.addEventListener('scroll',()=>{
+  const nav=document.querySelector('.nav');
+  if(window.scrollY>60){nav.style.background='rgba(12,10,30,0.97)';nav.style.borderBottomColor='rgba(255,255,255,0.08)'}
+  else{nav.style.background='rgba(12,10,30,0.85)';nav.style.borderBottomColor='rgba(255,255,255,0.05)'}
+},{passive:true});
+</script>
+</body>
+</html>

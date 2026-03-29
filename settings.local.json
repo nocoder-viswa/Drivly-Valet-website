@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.drivly.in)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(npm --version)",
+      "Bash(mkdir -p /tmp/drivly)",
+      "Bash(cp \"D:/Claude/My project/index.html\" /tmp/drivly/index.html)",
+      "Bash(cp \"/mnt/d/Claude/My project/index.html\" /tmp/drivly/index.html)",
+      "Bash(perl -MHTTP::Server::Simple::CGI -e \"print ''ok''\")",
+      "Bash(perl -MIO::Socket::INET -e \"print ''ok''\")",
+      "Bash(\"D:/Claude/My project/index.html\")",
+      "Bash(findstr 7788)",
+      "Bash(perl -v)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:7788/)"
+    ]
+  }
+}
